@@ -8,7 +8,16 @@ app.sidebar.selectbox[0].select("Q3 2026").run()
 assert app.metric[-1].value == "10"
 app.number_input[0].set_value(500).run()
 assert app.metric[-1].value == "1"
-for quarter in periods:
-    app.sidebar.selectbox[0].select(quarter).run()
-    assert not app.exception, (quarter, app.exception)
-print("Passed all quarters and alert checks")
+for view in ["Exposure history", "Large changes", "Holdings"]:
+    app.radio[0].set_value(view).run()
+    for quarter in periods:
+        app.sidebar.selectbox[0].select(quarter).run()
+        assert not app.exception, (view, quarter, app.exception)
+        if view == "Exposure history":
+            assert len(app.dataframe[0].value) == len(periods) - periods.index(quarter)
+        if view == "Large changes" and quarter == "Q3 2026":
+            assert len(app.dataframe[0].value) == 1
+app.sidebar.selectbox[0].select("Q3 2026").run()
+app.main.selectbox[0].select("Chips").run()
+assert set(app.dataframe[0].value.Group) == {"Chips"}
+print("Passed all views, quarters, holdings filter and alert checks")

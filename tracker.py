@@ -19,8 +19,11 @@ for q,date,url,rows in json.loads((base/'data.json').read_text()):
  for c,n,v,h in rows:
   key=n.split()[0]
   g=next((k for k,t in groups.items() if key in t.split()),'Other')
+  if (int(q[-4:]),int(q[1])) > (2026,3):
+   if g=="Excluded":g="Other"
+   if n.endswith("[EXCLUDED]"):g="Excluded"
   history.append([q,date,c,n,g,v,h,url])
-  if g=='Excluded':continue
+  if g=="Excluded":continue
   s[g]+=v
   assert c not in now
   now[c]=(n,v,h)

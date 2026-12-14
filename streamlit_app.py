@@ -20,7 +20,7 @@ q=read("quarters")
 c=read("changes")
 period=st.sidebar.selectbox("Reporting quarter",q.Quarter.tolist()[::-1])
 limit=st.sidebar.number_input("Alert threshold ($ millions)",0,10000,100,10)
-st.sidebar.caption(f"Bundled data through {q.Quarter.iloc[-1]}. Alerts are calculated in this session. No messages are sent.")
+st.sidebar.caption(f"Bundled data through {q.Quarter.iloc[-1]}. Alerts are calculated in this session. Scheduled email uses a separate repository setting.")
 i=q.index[q.Quarter==period][0]
 r=q.iloc[i]
 st.caption(f"{period}   ·   Filed {r.Filed}   ·   [SEC holdings table]({r.SEC})")
