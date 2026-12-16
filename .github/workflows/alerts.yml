@@ -1,0 +1,43 @@
+name: Altimeter filing alerts
+on:
+  schedule:
+    - cron: '23 1,13,17,21 * * 1-6'
+  workflow_dispatch:
+    inputs:
+      test_email:
+        description: Send a sample from the latest saved quarter without updating data
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: altimeter-alerts
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Check filings or send sample
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          SMTP_HOST: ${{ vars.SMTP_HOST }}
+          ALERT_MILLIONS: ${{ vars.ALERT_MILLIONS }}
+          TEST: ${{ inputs.test_email }}
+        run: |
+          : "${SEC_USER_AGENT:?Set SEC_USER_AGENT}" "${SMTP_USER:?Set SMTP_USER}" "${SMTP_PASSWORD:?Set SMTP_PASSWORD}" "${ALERT_TO:?Set ALERT_TO}"
+          if [ "$TEST" = true ]; then python3 monitor.py --test; else python3 monitor.py; fi
+      - name: Save processed filings
+        run: |
+          git add data/
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh Altimeter 13F snapshots"
+          git push
